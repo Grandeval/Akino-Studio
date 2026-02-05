@@ -88,9 +88,19 @@
         .ad-area { height: 300px; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; background-image: radial-gradient(circle at center, #2e3652 0%, #0f172a 70%); }
         .ad-badge { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.1); backdrop-filter: blur(4px); padding: 4px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 600; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.05); }
         
-        .ad-banner { width: 85%; height: 180px; background: linear-gradient(135deg, #334155, #1e293b); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; }
-        .ad-text { font-size: 0.9rem; color: var(--text-muted); }
-        .ad-highlight { color: var(--primary); font-weight: bold; }
+        /* Styling untuk Container Iklan (Agar nyaman dibaca) */
+        .ad-banner { 
+            width: 90%; 
+            min-height: 180px; 
+            background: #1e293b; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255,255,255,0.1); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow-y: auto; /* Jika daftar iklan panjang, bisa discroll */
+            padding: 10px;
+        }
 
         .modal-footer { padding: 1.5rem; background: var(--bg-card); text-align: center; }
         .timer-box { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
@@ -193,12 +203,11 @@
             <div class="ad-area">
                 <div class="ad-badge">Advertisement</div>
                 
-                <!-- AREA IKLAN -->
+                <!-- AREA IKLAN (MONETAG IN-PAGE PUSH) -->
                 <div class="ad-banner" id="adContainer">
-                    <div style="font-size: 2rem;">🎮</div>
-                    <div class="ad-text">Support the creator</div>
-                    <div class="ad-text" style="font-size: 0.75rem; opacity: 0.7;">Watch this short ad to continue</div>
+                    <script>(function(s){s.dataset.zone='10574542',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
                 </div>
+                <!-- SELESAI AREA IKLAN -->
 
             </div>
 
@@ -273,7 +282,6 @@
         });
 
         // --- SECURITY: AGGRESSIVE BLOCKER (ANTI RIGHT CLICK & DRAG) ---
-        // Mencegah klik kanan dan drag pada semua gambar di halaman
         document.addEventListener('contextmenu', event => {
             if (event.target.tagName === 'IMG' || event.target.closest('.img-protector') || event.target.closest('.lightbox-protector')) {
                 event.preventDefault();
