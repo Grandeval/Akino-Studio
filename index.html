@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akino Studio | Exclusive Wallpapers</title>
+    <style>
+        /* --- 1. CORE VARIABLES --- */
+        :root {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-glass: rgba(30, 41, 59, 0.7);
+            --primary: #8b5cf6;
+            --secondary: #3b82f6;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --gradient-main: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+            --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.5);
+            --radius: 16px;
+        }
+
+        /* --- 2. RESET & BASIC --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        
+        /* Background Bokeh */
+        body::before { content: ''; position: fixed; top: -20%; left: -20%; width: 50%; height: 50%; background: radial-gradient(circle, rgba(139, 92, 246, 0.15), transparent 70%); z-index: -1; filter: blur(80px); }
+        body::after { content: ''; position: fixed; bottom: -20%; right: -20%; width: 50%; height: 50%; background: radial-gradient(circle, rgba(59, 130, 246, 0.15), transparent 70%); z-index: -1; filter: blur(80px); }
+
+        /* --- 3. HEADER --- */
+        header { position: fixed; top: 0; left: 0; right: 0; height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; background: var(--bg-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.05); z-index: 100; }
+        .logo { font-size: 1.25rem; font-weight: 700; background: var(--gradient-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; text-decoration: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 6rem 1.5rem 3rem 1.5rem; }
+
+        /* --- 4. HERO & SEARCH --- */
+        .hero { text-align: center; padding: 4rem 1rem 2rem 1rem; margin-bottom: 2rem; }
+        .hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.1; }
+        .hero h1 span { background: var(--gradient-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 500px; margin: 0 auto; }
+        
+        .search-container { display: flex; justify-content: center; margin-bottom: 3rem; padding: 0 1rem; }
+        .search-input { width: 100%; max-width: 500px; padding: 1rem 1.5rem; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: var(--text-main); font-size: 1rem; outline: none; transition: all 0.3s ease; backdrop-filter: blur(5px); }
+        .search-input:focus { border-color: var(--primary); background: rgba(255,255,255,0.1); box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+        .search-input::placeholder { color: var(--text-muted); }
+
+        /* --- 5. GALLERY GRID --- */
+        .gallery-header { margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
+        .gallery-header::before { content: ''; height: 1px; background: rgba(255,255,255,0.1); flex: 1; }
+        .section-title { font-size: 1.5rem; font-weight: 600; white-space: nowrap; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.5rem; min-height: 300px; }
+        @media (min-width: 768px) { .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2.5rem; } .hero h1 { font-size: 4rem; } }
+
+        /* --- 6. CARD & LAYERS --- */
+        .card { background: var(--bg-card); border-radius: var(--radius); overflow: hidden; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s; border: 1px solid rgba(255,255,255,0.05); position: relative; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -5px rgba(0,0,0,0.4); border-color: rgba(139, 92, 246, 0.3); }
+        
+        .card-img-wrapper { width: 100%; aspect-ratio: 9 / 16; overflow: hidden; position: relative; background: #000; user-select: none; -webkit-user-drag: none; flex-shrink: 0; }
+        
+        /* Gambar Utama: Matikan semua interaksi */
+        .gallery-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+        .card:hover .gallery-img { transform: scale(1.05); }
+
+        /* LAYER 2: PERISAI TRANSPARAN */
+        .img-protector { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; background: transparent; cursor: zoom-in; }
+        
+        /* LAYER 3: WATERMARK */
+        .watermark-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50%; max-width: 150px; height: auto; z-index: 10; opacity: 0.85; pointer-events: none; filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.8)); }
+
+        .card-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; position: relative; z-index: 20; flex-grow: 1; }
+        .card-title { font-weight: 600; font-size: 0.85rem; color: var(--text-main); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        .card-actions { display: flex; gap: 0.5rem; margin-top: auto; }
+        .btn-action-card { flex: 1; padding: 0.5rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: var(--text-main); font-weight: 500; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+        .btn-action-card:hover { background: var(--gradient-main); color: white; border-color: transparent; }
+        
+        .no-results { grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted); }
+
+        /* --- 7. TOAST NOTIFICATION --- */
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text-main); color: var(--bg-body); padding: 10px 20px; border-radius: 50px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 10px; font-weight: 600; z-index: 2000; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; font-size: 0.9rem; }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* --- 8. MODAL IKLAN (POPUP) --- */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; padding: 1.5rem; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content { background: #1e293b; width: 100%; max-width: 340px; border-radius: 24px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .ad-area { height: 300px; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; background-image: radial-gradient(circle at center, #2e3652 0%, #0f172a 70%); }
+        .ad-badge { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.1); backdrop-filter: blur(4px); padding: 4px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 600; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.05); }
+        
+        .ad-banner { width: 85%; height: 180px; background: linear-gradient(135deg, #334155, #1e293b); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; }
+        .ad-text { font-size: 0.9rem; color: var(--text-muted); }
+        .ad-highlight { color: var(--primary); font-weight: bold; }
+
+        .modal-footer { padding: 1.5rem; background: var(--bg-card); text-align: center; }
+        .timer-box { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .countdown-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--gradient-main); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; box-shadow: 0 0 15px rgba(139, 92, 246, 0.4); }
+        
+        .btn-action { width: 100%; padding: 1rem; border-radius: 12px; border: none; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.2s; }
+        .btn-disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+        .btn-active { background: var(--gradient-main); color: white; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); }
+        .btn-active:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5); }
+
+        /* --- 9. LIGHTBOX PREVIEW (FULLSCREEN) --- */
+        .lightbox-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.3s ease; padding: 20px; }
+        .lightbox-overlay.active { opacity: 1; visibility: visible; }
+        
+        .lightbox-img-container { position: relative; max-width: 100%; max-height: 85vh; border-radius: 8px; overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
+        .lightbox-img { max-width: 100%; max-height: 85vh; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+        
+        /* PERISAI TRANSPARAN DI LIGHTBOX (ANTI LONG PRESS HP - AGRESIF) */
+        .lightbox-protector { 
+            position: absolute; 
+            top: 0; left: 0; width: 100%; height: 100%; 
+            z-index: 5; 
+            background: transparent; 
+            cursor: default;
+            touch-action: none; 
+            -webkit-touch-callout: none; 
+            -webkit-user-select: none; 
+            user-select: none;
+        }
+
+        .lightbox-close { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.1); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; z-index: 2001; }
+        .lightbox-close:hover { background: rgba(255,255,255,0.3); }
+
+        .lightbox-download-btn {
+            margin-top: 20px;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            background: var(--gradient-main);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 2002;
+        }
+        .lightbox-download-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6); }
+
+        footer { text-align: center; padding: 3rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 4rem; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="#" class="logo">Akino Studio</a>
+        <div style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">Premium Collection</div>
+    </header>
+
+    <main class="container">
+        
+        <!-- Hero -->
+        <section class="hero">
+            <h1>Visuals that <br><span>Inspire.</span></h1>
+            <p>Wallpaper Eksklusif untuk Handphone Anda</p>
+        </section>
+
+        <!-- SEARCH BAR -->
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Cari wallpaper (misal: Alucard)...">
+        </div>
+
+        <!-- Gallery -->
+        <div class="gallery-header">
+            <h2 class="section-title"></h2>
+        </div>
+        
+        <section class="grid" id="galleryGrid">
+            <!-- Items loaded via JS -->
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Akino Studio. Crafted for aesthetics.</p>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span id="toastMessage">Link disalin!</span>
+    </div>
+
+    <!-- MODAL IKLAN -->
+    <div class="modal-overlay" id="adModal">
+        <div class="modal-content">
+            <div class="ad-area">
+                <div class="ad-badge">Advertisement</div>
+                
+                <!-- AREA IKLAN -->
+                <div class="ad-banner" id="adContainer">
+                    <div style="font-size: 2rem;">🎮</div>
+                    <div class="ad-text">Support the creator</div>
+                    <div class="ad-text" style="font-size: 0.75rem; opacity: 0.7;">Watch this short ad to continue</div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <div class="timer-box" id="timerArea">
+                    <span style="font-size: 0.9rem; color: var(--text-muted);">Please wait</span>
+                    <div class="countdown-circle" id="countdown">15</div>
+                </div>
+                
+                <button id="downloadActionBtn" class="btn-action btn-disabled" disabled>
+                    Preparing download...
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX PREVIEW MODAL -->
+    <div class="lightbox-overlay" id="lightbox">
+        <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+        
+        <div class="lightbox-img-container">
+            <img src="" alt="Preview" class="lightbox-img" id="lightboxImg">
+            <!-- PERISAI TRANSPARAN UNTUK PREVIEW (ANTI LONG PRESS HP) -->
+            <div class="lightbox-protector"></div>
+        </div>
+
+        <!-- TOMBOL DOWNLOAD DI PREVIEW -->
+        <button class="lightbox-download-btn" onclick="initiateDownloadFromLightbox()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Download Wallpaper
+        </button>
+    </div>
+
+    <script>
+        // --- KONFIGURASI ---
+        const COUNTDOWN_SECONDS = 15; 
+        let currentDownloadUrl = '';
+        let currentTitle = '';
+
+        // ==========================================
+        // DATA GAMBAR
+        // ==========================================
+        const allImages = [
+            { id: 1, url: 'Alucard MLBB Fanart.jpg', title: 'Alucard MLBB Fanart' },
+            { id: 2, url: 'Aldous Streetwear - Urban Soul Hunter.jpg', title: 'Aldous Streetwear - Urban Soul Hunter' },
+            { id: 3, url: 'Angela Edgy - Cyber Bad Girl Style.jpg', title: 'Angela Edgy - Cyber Bad Girl Style' },
+            { id: 4, url: 'Anime Beauty with Flower Tattoo Art.jpg', title: 'Anime Beauty with Flower Tattoo Art' },
+            { id: 5, url: 'Anime Girl with Shoulder Tattoo & Leather Jacket.jpg', title: 'Anime Girl with Shoulder Tattoo & Leather Jacket' },
+            { id: 6, url: 'Anime Guy in Black Jacket & Scarf.jpg', title: 'Anime Guy in Black Jacket & Scarf' },
+            { id: 7, url: 'Argus Hybrid - Modern Demon Swordsman.jpg', title: 'Argus Hybrid - Modern Demon Swordsman' },
+            { id: 8, url: 'Badass Anime Girl Double Shoulder Tattoos.jpg', title: 'Badass Anime Girl Double Shoulder Tattoos' },
+        ];
+
+        // --- DOM ELEMENTS ---
+        const galleryGrid = document.getElementById('galleryGrid');
+        const searchInput = document.getElementById('searchInput');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        
+        const adModal = document.getElementById('adModal');
+        const downloadActionBtn = document.getElementById('downloadActionBtn');
+        const countdownEl = document.getElementById('countdown');
+        const timerArea = document.getElementById('timerArea');
+
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGallery(allImages);
+            checkSharedLink();
+        });
+
+        // --- SECURITY: AGGRESSIVE BLOCKER (ANTI RIGHT CLICK & DRAG) ---
+        // Mencegah klik kanan dan drag pada semua gambar di halaman
+        document.addEventListener('contextmenu', event => {
+            if (event.target.tagName === 'IMG' || event.target.closest('.img-protector') || event.target.closest('.lightbox-protector')) {
+                event.preventDefault();
+                return false;
+            }
+        }, false);
+
+        document.addEventListener('dragstart', event => {
+            if (event.target.tagName === 'IMG') {
+                event.preventDefault();
+                return false;
+            }
+        }, false);
+
+
+        // --- RENDER GALLERY ---
+        function renderGallery(images) {
+            galleryGrid.innerHTML = '';
+            
+            if(images.length === 0) {
+                galleryGrid.innerHTML = '<div class="no-results"><h3>Wallpaper tidak ditemukan 😔</h3><p>Coba kata kunci lain ya.</p></div>';
+                return;
+            }
+
+            images.forEach(img => {
+                const card = document.createElement('article');
+                card.className = 'card';
+                card.id = `card-${img.id}`; 
+                const fullUrl = img.url; 
+
+                card.innerHTML = `
+                    <div class="card-img-wrapper">
+                        <img src="${fullUrl}" 
+                             alt="${img.title}" 
+                             class="gallery-img" 
+                             loading="lazy" 
+                             onerror="this.src='https://via.placeholder.com/360x640?text=Image+Not+Found'">
+                        <div class="img-protector" onclick="openLightbox('${fullUrl}')"></div>
+                        <img src="watermark.png" class="watermark-overlay" alt="Watermark">
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">${img.title}</h3>
+                        
+                        <div class="card-actions">
+                            <button class="btn-action-card" onclick="event.stopPropagation(); initiateDownload('${fullUrl}', '${img.title}')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                Down
+                            </button>
+                            
+                            <button class="btn-action-card" onclick="event.stopPropagation(); shareWallpaper(${img.id})">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                                Share
+                            </button>
+                        </div>
+                    </div>
+                `;
+                galleryGrid.appendChild(card);
+            });
+        }
+
+        // --- FITUR SHARE LINK ---
+        function shareWallpaper(id) {
+            const shareUrl = `${window.location.origin}${window.location.pathname}#${id}`;
+            
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                showToast("Link Share disalin!");
+            }).catch(err => {
+                prompt("Copy link ini:", shareUrl);
+            });
+        }
+
+        // --- LOGIKA SHARE LINK (BUKA PREVIEW LANGSUNG) ---
+        function checkSharedLink() {
+            const hash = window.location.hash.substring(1);
+            
+            if (hash) {
+                const targetId = parseInt(hash);
+                const targetImage = allImages.find(img => img.id === targetId);
+                
+                if (targetImage) {
+                    openLightbox(targetImage.url);
+                    window.scrollTo({ top: 100, behavior: 'smooth' });
+                }
+            }
+        }
+
+        // --- TOAST ---
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- SEARCH LOGIC ---
+        searchInput.addEventListener('input', (e) => {
+            const keyword = e.target.value.toLowerCase();
+            const filteredImages = allImages.filter(img => 
+                img.title.toLowerCase().includes(keyword)
+            );
+            renderGallery(filteredImages);
+        });
+
+        // --- LIGHTBOX / PREVIEW LOGIC ---
+        function openLightbox(url) {
+            lightboxImg.src = url;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            lightboxImg.src = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        function initiateDownloadFromLightbox() {
+            initiateDownload(lightboxImg.src, currentTitle || 'Wallpaper');
+        }
+
+        // --- AD & DOWNLOAD LOGIC (INTI) ---
+        window.initiateDownload = function(url, title) {
+            currentDownloadUrl = url;
+            currentTitle = title;
+            
+            closeLightbox();
+
+            downloadActionBtn.disabled = true;
+            downloadActionBtn.className = 'btn-action btn-disabled';
+            downloadActionBtn.textContent = 'Wait for ad...';
+            timerArea.style.display = 'flex';
+            let timeLeft = COUNTDOWN_SECONDS;
+            countdownEl.textContent = timeLeft;
+
+            adModal.classList.add('active');
+
+            const timer = setInterval(() => {
+                timeLeft--;
+                countdownEl.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    adFinished();
+                }
+            }, 1000);
+        };
+
+        function adFinished() {
+            timerArea.style.display = 'none';
+            downloadActionBtn.disabled = false;
+            downloadActionBtn.className = 'btn-action btn-active';
+            downloadActionBtn.textContent = 'Download Now';
+        }
+
+        downloadActionBtn.addEventListener('click', function() {
+            if (!this.disabled) {
+                performDownload(currentDownloadUrl);
+                adModal.classList.remove('active');
+            }
+        });
+
+        async function performDownload(url) {
+            try {
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = `Akino-${currentTitle}.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(blobUrl);
+            } catch (error) {
+                console.log("Download error:", error);
+                window.open(url, '_blank');
+            }
+        }
+
+    </script>
+</body>
+</html>
